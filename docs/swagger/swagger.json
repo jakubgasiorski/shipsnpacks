@@ -1,0 +1,289 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "Web UI for managing pack sizes and running calculations.",
+        "title": "Ships n Packs UI",
+        "contact": {},
+        "version": "1.0"
+    },
+    "basePath": "/",
+    "paths": {
+        "/": {
+            "get": {
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "UI"
+                ],
+                "summary": "Display the main UI with pack sizes and calculator.",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/calculate": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Calculator"
+                ],
+                "summary": "Run the calculator and return JSON.",
+                "parameters": [
+                    {
+                        "description": "Calculation payload",
+                        "name": "payload",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.calculationRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.calculationResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.apiError"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/packs": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Packs"
+                ],
+                "summary": "List configured pack sizes.",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.packsResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Packs"
+                ],
+                "summary": "Create a new pack size.",
+                "parameters": [
+                    {
+                        "description": "Pack payload",
+                        "name": "pack",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.packRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/http.packResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/http.apiError"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/packs/{id}": {
+            "delete": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Packs"
+                ],
+                "summary": "Delete a pack size.",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Pack ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "http.apiError": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string"
+                },
+                "errors": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "http.calculationRequest": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "description": "Items stays a string so the UI can send very large values without losing precision\nin JavaScript and so the API can run its own validation before parsing.",
+                    "type": "string"
+                }
+            }
+        },
+        "http.calculationResponse": {
+            "type": "object",
+            "properties": {
+                "duration": {
+                    "type": "string"
+                },
+                "error": {
+                    "type": "string"
+                },
+                "input": {
+                    "type": "string"
+                },
+                "memory": {
+                    "type": "string"
+                },
+                "quantity": {
+                    "type": "integer"
+                },
+                "result": {
+                    "$ref": "#/definitions/services.CalculationResult"
+                }
+            }
+        },
+        "http.packRequest": {
+            "type": "object",
+            "properties": {
+                "label": {
+                    "type": "string"
+                },
+                "size": {
+                    "type": "integer"
+                }
+            }
+        },
+        "http.packResponse": {
+            "type": "object",
+            "properties": {
+                "pack": {
+                    "$ref": "#/definitions/models.PackSize"
+                }
+            }
+        },
+        "http.packsResponse": {
+            "type": "object",
+            "properties": {
+                "packs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.PackSize"
+                    }
+                }
+            }
+        },
+        "models.PackSize": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "size": {
+                    "type": "integer"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "services.CalculationResult": {
+            "type": "object",
+            "properties": {
+                "combination": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/services.PackBreakdown"
+                    }
+                },
+                "requestedItems": {
+                    "type": "integer"
+                },
+                "shippedItems": {
+                    "type": "integer"
+                },
+                "surplus": {
+                    "type": "integer"
+                },
+                "totalPacks": {
+                    "type": "integer"
+                }
+            }
+        },
+        "services.PackBreakdown": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "size": {
+                    "type": "integer"
+                }
+            }
+        }
+    }
+}

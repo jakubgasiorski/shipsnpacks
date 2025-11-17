@@ -1,0 +1,188 @@
+basePath: /
+definitions:
+  http.apiError:
+    properties:
+      error:
+        type: string
+      errors:
+        additionalProperties:
+          type: string
+        type: object
+    type: object
+  http.calculationRequest:
+    properties:
+      items:
+        description: |-
+          Items stays a string so the UI can send very large values without losing precision
+          in JavaScript and so the API can run its own validation before parsing.
+        type: string
+    type: object
+  http.calculationResponse:
+    properties:
+      duration:
+        type: string
+      error:
+        type: string
+      input:
+        type: string
+      memory:
+        type: string
+      quantity:
+        type: integer
+      result:
+        $ref: '#/definitions/services.CalculationResult'
+    type: object
+  http.packRequest:
+    properties:
+      label:
+        type: string
+      size:
+        type: integer
+    type: object
+  http.packResponse:
+    properties:
+      pack:
+        $ref: '#/definitions/models.PackSize'
+    type: object
+  http.packsResponse:
+    properties:
+      packs:
+        items:
+          $ref: '#/definitions/models.PackSize'
+        type: array
+    type: object
+  models.PackSize:
+    properties:
+      createdAt:
+        type: string
+      id:
+        type: integer
+      label:
+        type: string
+      size:
+        type: integer
+      updatedAt:
+        type: string
+    type: object
+  services.CalculationResult:
+    properties:
+      combination:
+        items:
+          $ref: '#/definitions/services.PackBreakdown'
+        type: array
+      requestedItems:
+        type: integer
+      shippedItems:
+        type: integer
+      surplus:
+        type: integer
+      totalPacks:
+        type: integer
+    type: object
+  services.PackBreakdown:
+    properties:
+      count:
+        type: integer
+      label:
+        type: string
+      size:
+        type: integer
+    type: object
+info:
+  contact: {}
+  description: Web UI for managing pack sizes and running calculations.
+  title: Ships n Packs UI
+  version: "1.0"
+paths:
+  /:
+    get:
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+      summary: Display the main UI with pack sizes and calculator.
+      tags:
+      - UI
+  /api/calculate:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Calculation payload
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/http.calculationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.calculationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.apiError'
+      summary: Run the calculator and return JSON.
+      tags:
+      - Calculator
+  /api/packs:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.packsResponse'
+      summary: List configured pack sizes.
+      tags:
+      - Packs
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Pack payload
+        in: body
+        name: pack
+        required: true
+        schema:
+          $ref: '#/definitions/http.packRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/http.packResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/http.apiError'
+      summary: Create a new pack size.
+      tags:
+      - Packs
+  /api/packs/{id}:
+    delete:
+      parameters:
+      - description: Pack ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+      summary: Delete a pack size.
+      tags:
+      - Packs
+swagger: "2.0"
